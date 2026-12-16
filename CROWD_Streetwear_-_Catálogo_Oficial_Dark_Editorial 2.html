@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indumentaria · CROWD Streetwear</title>
+  <meta name="description" content="CROWD Streetwear - Colección oficial por encargo en Cañuelas. Bermudas, remeras y conjuntos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            display: ['"Syne"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            crowd: {
+              bg: '#141416',
+              card: '#1C1C1F',
+              elevated: '#232327',
+              border: '#2C2C31',
+              burgundy: '#6B0F0F',
+              burgundyBright: '#A61C1C',
+              text: '#F3F3F5',
+              muted: '#9A9AA2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background-color: #141416; color: #F3F3F5; font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#141416] text-[#F3F3F5] antialiased selection:bg-[#6B0F0F] selection:text-white">
+  <div id="app"></div>
+
+  <script>
+    // ============================================================================
+    // DATOS INICIALES Y CONFIGURACIÓN (SIN DEPENDENCIAS PESADAS PARA CARGA INSTANTÁNEA)
+    // ============================================================================
+    const STORAGE_PRODUCTS_KEY = 'crowd_dark_boutique_products_v1';
+    const STORAGE_SETTINGS_KEY = 'crowd_dark_boutique_settings_v2';
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'bermuda-cort94-bizon',
+        name: 'Bermuda Gris Bizon Baggy Cort. 94',
+        category: 'Bermudas',
+        description: 'Corte amplio en algodón rústico con estampa Cort. 94 en pierna.',
+        images: [],
+        svgType: 'bermuda-corteiz',
+        colors: ['Gris Oscuro'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 23500,
+        deposit: 18800,
+        balance: 4700,
+        featuredOrder: 1,
+        available: true
+      },
+      {
+        id: 'bermuda-cort94-pla',
+        name: 'Bermuda Baggy Gris Pla Cort. 94',
+        category: 'Bermudas',
+        description: 'Algodón rústico melange y variante beige con logo ovalado en pierna.',
+        images: [],
+        svgType: 'bermuda-corteiz',
+        colors: ['Gris Melange', 'Beige'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 25500,
+        deposit: 20400,
+        balance: 5100,
+        featuredOrder: 2,
+        available: true
+      },
+      {
+        id: 'bermuda-corteiz-alcatraz',
+        name: 'Bermuda Corteiz Alcatraz',
+        category: 'Bermudas',
+        description: 'Logo ovalado Alcatraz en pierna, cintura elastizada con cordón y bolsillos laterales.',
+        images: [],
+        svgType: 'bermuda-corteiz',
+        colors: ['Negro', 'Gris Oscuro', 'Gris Melange'],
+        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        priceFinal: 31000,
+        deposit: 26300,
+        balance: 4700,
+        featuredOrder: 3,
+        available: true
+      },
+      {
+        id: 'bermuda-gunzel',
+        name: 'Bermuda Gunzel',
+        category: 'Bermudas',
+        description: 'Algodón rústico pesado de calce suelto con estampa tipográfica cursiva en pierna.',
+        images: [],
+        svgType: 'bermuda-gunzel',
+        colors: ['Negro', 'Gris Melange'],
+        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        priceFinal: 31000,
+        deposit: 26300,
+        balance: 4700,
+        featuredOrder: 4,
+        available: true
+      },
+      {
+        id: 'bermuda-sp5der',
+        name: 'Bermuda sp5der Telaraña',
+        category: 'Bermudas',
+        description: 'Estampa de telaraña y estrellas en contraste con tipografía curva frontal.',
+        images: [],
+        svgType: 'bermuda-sp5der',
+        colors: ['Negro', 'Gris Melange'],
+        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        priceFinal: 30000,
+        deposit: 25400,
+        balance: 4600,
+        featuredOrder: 5,
+        available: true
+      },
+      {
+        id: 'bermuda-denim-baggy',
+        name: 'Bermuda Denim Baggy Jort',
+        category: 'Bermudas',
+        description: 'Denim rígido lavado gris gastado, detalles de desgaste y ruedo deshilachado.',
+        images: [],
+        svgType: 'bermuda-denim',
+        colors: ['Gris Gastado'],
+        sizes: ['38', '40', '42', '44', '46'],
+        priceFinal: 38000,
+        deposit: 32500,
+        balance: 5500,
+        featuredOrder: 6,
+        available: true
+      },
+      {
+        id: 'remera-us-drip-classic',
+        name: 'Remera US Drip Classic',
+        category: 'Remeras',
+        description: 'Algodón peinado pesado con emblema lateral en contraste y caída boxy.',
+        images: [],
+        svgType: 'remera-usdrip',
+        colors: ['Negro', 'Blanco'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 22500,
+        deposit: 18200,
+        balance: 4300,
+        featuredOrder: 7,
+        available: true
+      },
+      {
+        id: 'remera-sp5der-telarana',
+        name: 'Remera sp5der Telaraña',
+        category: 'Remeras',
+        description: 'Estampa frontal de telaraña con detalle en hombro y cuello rib reforzado.',
+        images: [],
+        svgType: 'remera-sp5der',
+        colors: ['Negro', 'Blanco'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 23500,
+        deposit: 19100,
+        balance: 4400,
+        featuredOrder: 8,
+        available: true
+      },
+      {
+        id: 'remera-over-gnn',
+        name: 'Remera Over Básica / GNN',
+        category: 'Remeras',
+        description: 'Corte oversize limpio con gráfica frontal minimalista para uso diario.',
+        images: [],
+        svgType: 'remera-usdrip',
+        colors: ['Negro', 'Blanco'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 19500,
+        deposit: 15500,
+        balance: 4000,
+        featuredOrder: 9,
+        available: true
+      },
+      {
+        id: 'conjunto-verano-basico',
+        name: 'Conjunto Verano Básico',
+        category: 'Conjuntos',
+        description: 'Set de remera y bermuda a juego en algodón rústico liviano.',
+        images: [],
+        svgType: 'conjunto-3d',
+        colors: ['Negro', 'Gris Melange'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 41500,
+        deposit: 35300,
+        balance: 6200,
+        featuredOrder: 10,
+        available: true
+      },
+      {
+        id: 'conjunto-3d-strass',
+        name: 'Conjunto 3D / Strass / Clásico',
+        category: 'Conjuntos',
+        description: 'Set completo con detalles en relieve 3D o strass (Essent, Cort., GNN, Rules).',
+        images: [],
+        svgType: 'conjunto-3d',
+        colors: ['Negro'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        priceFinal: 52000,
+        deposit: 43400,
+        balance: 8600,
+        featuredOrder: 11,
+        available: true
+      }
+    ];
+
+    const INITIAL_SETTINGS = {
+      whatsappJulieta: '5491128673075',
+      whatsappJoaquin: '5492226620465',
+      instagramUser: 'crowd.streetwear',
+      adminUser: 'CrowdJuly&Joaco',
+      adminPass: 'Crowd20267091158'
+    };
+
+    const COLOR_SWATCHES = {
+      'Negro': '#0E0E10',
+      'Blanco': '#EBEBEF',
+      'Gris Oscuro': '#3E3E45',
+      'Gris Melange': '#9E9EA8',
+      'Gris Gastado': '#686873',
+      'Beige': '#C8B8A2',
+      'Bordó': '#6B0F0F'
+    };
+
+    // ============================================================================
+    // UTILIDADES Y SEGURIDAD
+    // ============================================================================
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeText(val, maxLen = 180) {
+      return String(val || '')
+        .replace(/[<>]/g, '')
+        .replace(/javascript:/gi, '')
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    function sanitizeImageUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(clean)) return clean;
+      try {
+        const parsed = new URL(clean);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+      } catch (e) {}
+      return '';
+    }
+
+    function formatARS(amount) {
+      return '$' + (Number(amount) || 0).toLocaleString('es-AR');
+    }
+
+    function formatPhone(raw) {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '549' + d.slice(1);
+      else if (!d.startsWith('54') && d.length >= 10) d = '549' + d;
+      return d;
+    }
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PRODUCTS_KEY);
+        if (!raw) return INITIAL_PRODUCTS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : INITIAL_PRODUCTS;
+      } catch (e) {
+        return INITIAL_PRODUCTS;
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (!raw) return { ...INITIAL_SETTINGS };
+        return { ...INITIAL_SETTINGS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...INITIAL_SETTINGS };
+      }
+    }
+
+    // ============================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // ============================================================================
+    const state = {
+      products: loadProducts(),
+      settings: loadSettings(),
+      activeCategory: 'Todas',
+      selectedColorFilter: '',
+      selectedSizeFilter: '',
+      minPriceFilter: '',
+      maxPriceFilter: '',
+      sortBy: 'featured',
+      searchQuery: '',
+      isSearchOpen: false,
+      isMenuOpen: false,
+      isFilterOpen: false,
+      isBagOpen: false,
+      quickViewProductId: null,
+      quickViewImgIdx: 0,
+      cardSelections: {},
+      cardImgIndexes: {},
+      justAddedId: null,
+      bagItems: [],
+      toastMsg: '',
+      isAdminOpen: window.location.hash === '#admin',
+      isAdminAuth: false,
+      loginErr: '',
+      loginAttempts: 0,
+      lockoutUntil: 0,
+      adminTab: 'products',
+      editingId: null,
+      formDraft: null
+    };
+
+    let toastTimer = null;
+    function notify(msg) {
+      state.toastMsg = msg;
+      render();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        state.toastMsg = '';
+        render();
+      }, 3200);
+    }
+
+    function saveProductsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(state.products));
+      } catch (e) {
+        notify('Aviso: demasiadas fotos pesadas para guardar en este navegador.');
+      }
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    // ============================================================================
+    // ILUSTRACIONES SVG DE ESTUDIO OSCURO
+    // ============================================================================
+    function getStudioGarmentSVG(type, selectedColor = '') {
+      const c = String(selectedColor || '').toLowerCase();
+      const isWhite = c.includes('blanco');
+      const isBeige = c.includes('beige');
+      const isLightGrey = c.includes('melange');
+      const isDarkGrey = c.includes('oscuro') || c.includes('gastado');
+
+      const fill = isWhite
+        ? '#E6E6EA'
+        : isBeige
+        ? '#C5B49E'
+        : isLightGrey
+        ? '#8E8E98'
+        : isDarkGrey
+        ? '#35353B'
+        : '#111113';
+      const stroke = isWhite ? '#B8B8C0' : '#45454E';
+      const ink = isWhite || isBeige || isLightGrey ? '#111113' : '#EDEDEF';
+
+      if (type && type.startsWith('remera')) {
+        const graphic = type === 'remera-usdrip'
+          ? `<g transform="translate(134, 168)">
+               <circle cx="0" cy="0" r="22" fill="none" stroke="${ink}" stroke-width="2.5" />
+               <text x="0" y="6" text-anchor="middle" fill="${ink}" font-size="17" font-weight="800" font-family="sans-serif">US</text>
+             </g>`
+          : `<g transform="translate(120, 138)">
+               <circle cx="0" cy="10" r="24" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 2" />
+               <circle cx="0" cy="10" r="14" fill="none" stroke="${ink}" stroke-width="1" />
+               <text x="0" y="-18" text-anchor="middle" fill="${ink}" font-size="12" font-weight="800" letter-spacing="1">sp5der</text>
+             </g>`;
+        return `<svg viewBox="0 0 240 280" class="w-full h-full p-8 select-none">
+          <path d="M62 55 L92 43 Q120 59 148 43 L178 55 L215 98 L188 122 L170 101 L170 232 L70 232 L70 101 L52 122 L25 98 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+          ${graphic}
+        </svg>`;
+      }
+
+      if (type === 'conjunto-3d') {
+        return `<svg viewBox="0 0 240 280" class="w-full h-full p-7 select-none">
+          <path d="M72 34 L95 25 Q120 37 145 25 L168 34 L196 68 L176 86 L162 70 L162 142 L78 142 L78 70 L64 86 L44 68 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+          <text x="120" y="88" text-anchor="middle" fill="${ink}" font-size="11" font-weight="700" letter-spacing="3">CROWD</text>
+          <path d="M80 152 L160 152 L172 246 L124 246 L120 198 L116 246 L68 246 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>`;
+      }
+
+      let extra = '';
+      if (type === 'bermuda-gunzel') {
+        extra = `<text x="84" y="164" transform="rotate(-90 84 164)" text-anchor="middle" fill="${ink}" font-size="14" font-style="italic" font-weight="700" letter-spacing="1">Gunzel</text>`;
+      } else if (type === 'bermuda-corteiz') {
+        extra = `<g transform="translate(152, 160)"><ellipse cx="0" cy="0" rx="17" ry="9" fill="none" stroke="${ink}" stroke-width="1.6" /><line x1="-11" y1="0" x2="11" y2="0" stroke="${ink}" stroke-width="1.6" /></g>`;
+      } else if (type === 'bermuda-sp5der') {
+        extra = `<g transform="translate(84, 168)"><circle cx="0" cy="0" r="17" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="2 2" /><text x="36" y="-48" text-anchor="middle" fill="${ink}" font-size="12" font-weight="800">sp5der</text></g>`;
+      } else if (type === 'bermuda-denim') {
+        extra = `<g stroke="#9A9AA2" stroke-width="1.2" opacity="0.6"><line x1="70" y1="104" x2="104" y2="108" /><line x1="136" y1="108" x2="170" y2="104" /></g>`;
+      }
+
+      return `<svg viewBox="0 0 240 280" class="w-full h-full p-8 select-none">
+        <path d="M66 56 L174 56 L192 224 L126 224 L120 138 L114 224 L48 224 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+        <line x1="66" y1="69" x2="174" y2="69" stroke="${stroke}" stroke-width="1.2" />
+        ${extra}
+      </svg>`;
+    }
+
+    // ============================================================================
+    // LÓGICA DE FILTRADO, BOLSA Y MENSAJES
+    // ============================================================================
+    function getSelection(prod) {
+      const saved = state.cardSelections[prod.id] || {};
+      return {
+        color: saved.color !== undefined ? saved.color : (prod.colors?.[0] || ''),
+        size: saved.size !== undefined ? saved.size : (prod.sizes?.[0] || 'M')
+      };
+    }
+
+    function getDisplayedProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const minP = state.minPriceFilter !== '' ? Number(state.minPriceFilter) : null;
+      const maxP = state.maxPriceFilter !== '' ? Number(state.maxPriceFilter) : null;
+
+      let list = state.products.filter((p) => {
+        if (state.activeCategory !== 'Todas' && p.category !== state.activeCategory) return false;
+        if (state.selectedColorFilter && !(p.colors || []).includes(state.selectedColorFilter)) return false;
+        if (state.selectedSizeFilter && !(p.sizes || []).includes(state.selectedSizeFilter)) return false;
+        if (minP !== null && Number(p.priceFinal) < minP) return false;
+        if (maxP !== null && Number(p.priceFinal) > maxP) return false;
+        if (q) {
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchDesc = (p.description || '').toLowerCase().includes(q);
+          const matchCat = p.category.toLowerCase().includes(q);
+          if (!matchName && !matchDesc && !matchCat) return false;
+        }
+        return true;
+      });
+
+      if (state.sortBy === 'price-asc') {
+        list = [...list].sort((a, b) => Number(a.priceFinal) - Number(b.priceFinal));
+      } else if (state.sortBy === 'price-desc') {
+        list = [...list].sort((a, b) => Number(b.priceFinal) - Number(a.priceFinal));
+      } else if (state.sortBy === 'alpha-asc') {
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+      } else if (state.sortBy === 'alpha-desc') {
+        list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+      }
+      return list;
+    }
+
+    function getBagTotals() {
+      let count = 0;
+      let total = 0;
+      let deposit = 0;
+      let balance = 0;
+      state.bagItems.forEach((item) => {
+        count += item.qty;
+        total += Number(item.product.priceFinal) * item.qty;
+        deposit += Number(item.product.deposit) * item.qty;
+        balance += Number(item.product.balance) * item.qty;
+      });
+      return { count, total, deposit, balance };
+    }
+
+    function buildBagMessage() {
+      if (!state.bagItems.length) return 'Hola! Quisiera hacer una consulta por CROWD Streetwear.';
+      const lines = state.bagItems.map((item) => {
+        const colorPart = item.color ? ` en color ${item.color}` : '';
+        const qtyPart = item.qty > 1 ? ` (x${item.qty})` : '';
+        return `• ${item.product.name}${qtyPart} - Talle ${item.size}${colorPart}`;
+      });
+      const totals = getBagTotals();
+      return `Hola, quisiera encargar en CROWD:\n${lines.join('\n')}\n\nSeña reserva: ${formatARS(totals.deposit)} | Saldo entrega: ${formatARS(totals.balance)}`;
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    function openExternalUrl(url) {
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = url;
+      }
+    }
+
+    function sendOrderWhatsApp(who) {
+      const phone = who === 'joaquin' ? formatPhone(state.settings.whatsappJoaquin) : formatPhone(state.settings.whatsappJulieta);
+      const msg = encodeURIComponent(buildBagMessage());
+      openExternalUrl(`https://api.whatsapp.com/send?phone=${phone}&text=${msg}`);
+    }
+
+    function sendOrderInstagram() {
+      copyTextToClipboard(buildBagMessage());
+      notify('Pedido copiado. Pegalo en el chat de Instagram de CROWD.');
+      const ig = String(state.settings.instagramUser || 'crowd.streetwear').replace(/^@/, '').trim();
+      setTimeout(() => {
+        openExternalUrl(`https://www.instagram.com/${ig}/`);
+      }, 350);
+    }
+
+    // ============================================================================
+    // RENDERIZADO COMPLETO (RÁPIDO Y LIGERO)
+    // ============================================================================
+    function render() {
+      const app = document.getElementById('app');
+      const displayed = getDisplayedProducts();
+      const bagTotals = getBagTotals();
+
+      const activeFiltersCount =
+        (state.selectedColorFilter ? 1 : 0) +
+        (state.selectedSizeFilter ? 1 : 0) +
+        (state.minPriceFilter !== '' ? 1 : 0) +
+        (state.maxPriceFilter !== '' ? 1 : 0);
+
+      // Mapas para filtros
+      const colorMap = {};
+      const sizeMap = {};
+      state.products.forEach((p) => {
+        (p.colors || []).forEach((c) => { colorMap[c] = (colorMap[c] || 0) + 1; });
+        (p.sizes || []).forEach((s) => { sizeMap[s] = (sizeMap[s] || 0) + 1; });
+      });
+
+      const quickViewProd = state.quickViewProductId
+        ? state.products.find((p) => p.id === state.quickViewProductId)
+        : null;
+
+      app.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-[#141416] text-[#F3F3F5]">
+          ${state.toastMsg ? `
+            <div class="fixed bottom-5 right-5 z-50 bg-[#1C1C1F] text-white text-xs px-4 py-3 shadow-2xl flex items-center gap-2 border border-[#2C2C31] border-l-2 border-l-[#A61C1C]">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span>${escapeHTML(state.toastMsg)}</span>
+            </div>
+          ` : ''}
+
+          <!-- BARRA SUPERIOR BORDÓ -->
+          <div class="bg-[#6B0F0F] text-white text-[11px] tracking-[0.14em] uppercase py-2 px-4 text-center font-medium border-b border-[#801414]">
+            Preventa semanal · Cierre domingos 20:00 hs · Entregas en Cañuelas en 3 a 5 días hábiles
+          </div>
+
+          <!-- CABECERA -->
+          <header class="sticky top-0 z-30 bg-[#141416]/95 backdrop-blur-md border-b border-[#2C2C31]">
+            <div class="max-w-[1340px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+              <div class="flex items-center gap-5 sm:gap-7">
+                <button type="button" data-action="open-menu" class="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F3F3F5] hover:text-[#F87171] transition-colors">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+                  <span class="hidden sm:inline">Menú</span>
+                </button>
+
+                <button type="button" data-action="toggle-search" class="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F3F3F5] hover:text-[#F87171] transition-colors">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-4.2-4.2"/></svg>
+                  <span class="hidden sm:inline">Buscar</span>
+                </button>
+              </div>
+
+              <a href="#" data-action="reset-home" class="flex flex-col items-center text-center">
+                <span class="font-display text-2xl sm:text-[28px] font-extrabold tracking-[0.14em] text-white leading-none uppercase">CROWD</span>
+                <span class="text-[9px] uppercase tracking-[0.36em] text-[#F87171] font-semibold mt-1">Streetwear</span>
+              </a>
+
+              <div class="flex items-center gap-5 sm:gap-6">
+                <a href="https://www.instagram.com/${escapeHTML(state.settings.instagramUser.replace(/^@/, ''))}/" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#F3F3F5] hover:text-[#F87171] transition-colors">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                  <span>Instagram</span>
+                </a>
+
+                <button type="button" data-action="open-bag" class="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F3F3F5] hover:text-[#F87171] transition-colors">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+                  <span>Pedido (${bagTotals.count})</span>
+                </button>
+              </div>
+            </div>
+
+            ${state.isSearchOpen ? `
+              <div class="border-t border-[#2C2C31] bg-[#1C1C1F] px-4 sm:px-8 py-3">
+                <div class="max-w-xl mx-auto flex items-center gap-3">
+                  <input type="text" id="search-input" value="${escapeHTML(state.searchQuery)}" placeholder="Buscar Corteiz, Gunzel, sp5der, remeras, conjuntos..." class="w-full bg-transparent text-sm text-white placeholder-[#9A9AA2] focus:outline-none" />
+                  ${state.searchQuery ? `<button type="button" data-action="clear-search" class="text-xs text-[#9A9AA2] hover:text-white">Limpiar</button>` : ''}
+                  <button type="button" data-action="toggle-search" class="p-1 text-[#9A9AA2] hover:text-white">✕</button>
+                </div>
+              </div>
+            ` : ''}
+          </header>
+
+          <!-- ENCABEZADO DE COLECCIÓN -->
+          <div class="max-w-[1340px] w-full mx-auto px-4 sm:px-8 pt-6 pb-2">
+            <nav class="text-[11px] text-[#9A9AA2] flex items-center gap-2 mb-5">
+              <button type="button" data-action="reset-home" class="hover:text-white">Inicio</button>
+              <span>·</span>
+              <span class="text-[#F3F3F5]">${state.activeCategory === 'Todas' ? 'Indumentaria' : escapeHTML(state.activeCategory)}</span>
+            </nav>
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#2C2C31]">
+              <div>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold uppercase text-white tracking-tight">
+                  ${state.activeCategory === 'Todas' ? 'Indumentaria' : escapeHTML(state.activeCategory)}
+                </h1>
+                <p class="text-xs text-[#9A9AA2] mt-1.5 max-w-xl">
+                  Colección urbana seleccionada por encargo. Reservás con la seña antes del domingo 20:00 hs y abonás el saldo al recibir en Cañuelas.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-5 overflow-x-auto no-scrollbar text-xs uppercase tracking-[0.14em]">
+                ${['Todas', 'Bermudas', 'Remeras', 'Conjuntos'].map((cat) => `
+                  <button type="button" data-action="set-category" data-category="${cat}" class="pb-1.5 border-b-2 whitespace-nowrap transition-colors ${state.activeCategory === cat ? 'border-[#A61C1C] text-white font-semibold' : 'border-transparent text-[#9A9AA2] hover:text-white'}">
+                    ${cat === 'Todas' ? 'Ver Todo' : cat}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- BARRA FILTRAR Y ORDENAR -->
+          <div class="max-w-[1340px] w-full mx-auto px-4 sm:px-8 py-4 flex items-center justify-between border-b border-[#2C2C31] text-xs">
+            <div class="flex items-center gap-4">
+              <button type="button" data-action="open-filters" class="flex items-center gap-2 uppercase tracking-[0.14em] font-medium text-[#F3F3F5] hover:text-[#F87171] transition-colors">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
+                <span>Filtrar</span>
+                ${activeFiltersCount > 0 ? `<span class="bg-[#6B0F0F] text-white text-[10px] px-1.5 py-0.5 rounded-full">${activeFiltersCount}</span>` : ''}
+              </button>
+              ${activeFiltersCount > 0 ? `<button type="button" data-action="clear-filters" class="text-[11px] text-[#9A9AA2] underline hover:text-white">Borrar filtros</button>` : ''}
+            </div>
+
+            <div class="flex items-center gap-4">
+              <span class="hidden sm:inline text-[11px] text-[#9A9AA2]">${displayed.length} ${displayed.length === 1 ? 'producto' : 'productos'}</span>
+              <select id="sort-select" class="bg-[#141416] py-1 text-xs uppercase tracking-[0.12em] font-medium text-[#F3F3F5] focus:outline-none cursor-pointer">
+                <option value="featured" ${state.sortBy === 'featured' ? 'selected' : ''}>Destacado</option>
+                <option value="price-asc" ${state.sortBy === 'price-asc' ? 'selected' : ''}>Precio: menor a mayor</option>
+                <option value="price-desc" ${state.sortBy === 'price-desc' ? 'selected' : ''}>Precio: mayor a menor</option>
+                <option value="alpha-asc" ${state.sortBy === 'alpha-asc' ? 'selected' : ''}>A - Z</option>
+                <option value="alpha-desc" ${state.sortBy === 'alpha-desc' ? 'selected' : ''}>Z - A</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- GRILLA DE PRODUCTOS -->
+          <main class="flex-1 max-w-[1340px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
+            ${displayed.length === 0 ? `
+              <div class="py-20 text-center border border-[#2C2C31] bg-[#1C1C1F]">
+                <p class="text-sm text-[#9A9AA2] mb-4">No encontramos prendas con los filtros seleccionados.</p>
+                <button type="button" data-action="reset-home" class="px-6 py-2.5 bg-[#6B0F0F] text-white text-xs uppercase tracking-[0.14em]">Ver toda la colección</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
+                ${displayed.map((prod) => {
+                  const sel = getSelection(prod);
+                  const photos = Array.isArray(prod.images) && prod.images.length ? prod.images : [];
+                  const imgIdx = (state.cardImgIndexes[prod.id] || 0) % (photos.length || 1);
+                  const isAvailable = prod.available !== false;
+                  const justAdded = state.justAddedId === prod.id;
+
+                  return `
+                    <article class="group flex flex-col">
+                      <div data-action="quick-view" data-id="${escapeHTML(prod.id)}" class="relative aspect-[3/4] bg-[#1F1F23] border border-[#2C2C31] group-hover:border-[#6B0F0F] overflow-hidden cursor-pointer mb-3.5 transition-colors">
+                        ${photos.length > 0
+                          ? `<img src="${escapeHTML(photos[imgIdx])}" alt="${escapeHTML(prod.name)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />`
+                          : getStudioGarmentSVG(prod.svgType, sel.color)
+                        }
+                        <span class="absolute top-3 left-3 bg-[#141416]/90 border border-[#2C2C31] text-[#F3F3F5] text-[10px] uppercase tracking-[0.14em] font-medium px-2.5 py-1">
+                          ${isAvailable ? 'Encargo Semanal' : 'Sin Stock'}
+                        </span>
+                        ${photos.length > 1 ? `
+                          <button type="button" data-action="card-prev-img" data-id="${escapeHTML(prod.id)}" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-[#141416]/85 text-white border border-[#2C2C31] flex items-center justify-center">‹</button>
+                          <button type="button" data-action="card-next-img" data-id="${escapeHTML(prod.id)}" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-[#141416]/85 text-white border border-[#2C2C31] flex items-center justify-center">›</button>
+                        ` : ''}
+                      </div>
+
+                      <div class="space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div>
+                          ${(prod.colors || []).length > 0 ? `
+                            <div class="flex items-center justify-between text-[11px] mb-2">
+                              <span class="text-[#9A9AA2]">Color: <span class="text-[#F3F3F5] font-medium">${escapeHTML(sel.color)}</span></span>
+                              <div class="flex items-center gap-1.5">
+                                ${prod.colors.map((c) => {
+                                  const hex = COLOR_SWATCHES[c] || '#6B0F0F';
+                                  const active = sel.color === c;
+                                  return `<button type="button" data-action="select-color" data-id="${escapeHTML(prod.id)}" data-color="${escapeHTML(c)}" title="${escapeHTML(c)}" class="w-3.5 h-3.5 rounded-full border ${active ? 'ring-1 ring-offset-1 ring-offset-[#141416] ring-[#E11D48] scale-110 border-white' : 'border-[#45454E]'}" style="background-color:${hex}"></button>`;
+                                }).join('')}
+                              </div>
+                            </div>
+                          ` : ''}
+
+                          <div class="flex items-center justify-between text-[11px] mb-3">
+                            <span class="text-[#9A9AA2]">Talle</span>
+                            <div class="flex items-center gap-1 flex-wrap justify-end">
+                              ${(prod.sizes || []).map((sz) => {
+                                const active = sel.size === sz;
+                                return `<button type="button" data-action="select-size" data-id="${escapeHTML(prod.id)}" data-size="${escapeHTML(sz)}" class="min-w-[24px] h-6 px-1.5 text-[11px] transition-colors ${active ? 'bg-[#F3F3F5] text-[#141416] font-semibold' : 'text-[#9A9AA2] hover:text-white border border-transparent hover:border-[#2C2C31]'}">${escapeHTML(sz)}</button>`;
+                              }).join('')}
+                            </div>
+                          </div>
+
+                          <button type="button" ${!isAvailable ? 'disabled' : ''} data-action="add-to-bag" data-id="${escapeHTML(prod.id)}" class="w-full py-2.5 text-[11px] uppercase tracking-[0.14em] font-medium border transition-colors mb-3 ${!isAvailable ? 'border-[#2C2C31] text-[#52525B] cursor-not-allowed' : justAdded ? 'bg-[#6B0F0F] border-[#A61C1C] text-white' : 'border-[#2C2C31] bg-[#1C1C1F] text-[#F3F3F5] hover:bg-[#6B0F0F] hover:border-[#6B0F0F] hover:text-white'}">
+                            ${!isAvailable ? 'Sin stock' : justAdded ? '¡Agregado al pedido!' : 'Agregar al pedido'}
+                          </button>
+
+                          <h3 data-action="quick-view" data-id="${escapeHTML(prod.id)}" class="text-sm font-medium text-[#F3F3F5] hover:text-[#F87171] cursor-pointer transition-colors leading-snug">
+                            ${escapeHTML(prod.name)}
+                          </h3>
+                        </div>
+
+                        <div class="pt-1">
+                          <div class="text-sm font-semibold text-white">${formatARS(prod.priceFinal)}</div>
+                          <div class="text-[11px] text-[#F87171] font-medium mt-0.5">
+                            Seña reserva ${formatARS(prod.deposit)} · Saldo ${formatARS(prod.balance)}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            <!-- BLOQUE PREVENTA -->
+            <section id="como-funciona" class="mt-20 pt-12 border-t border-[#2C2C31]">
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.2em] text-[#F87171] font-semibold block mb-1.5">01 · Selección</span>
+                  <h2 class="text-sm font-semibold text-white mb-1">Elegí tu prenda</h2>
+                  <p class="text-xs text-[#9A9AA2] leading-relaxed">Seleccioná color y talle, agregalo a tu pedido y envialo por WhatsApp o Instagram.</p>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.2em] text-[#F87171] font-semibold block mb-1.5">02 · Reserva</span>
+                  <h2 class="text-sm font-semibold text-white mb-1">Cierre domingos 20 hs</h2>
+                  <p class="text-xs text-[#9A9AA2] leading-relaxed">Confirmás tu lugar abonando únicamente la seña indicada por transferencia.</p>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.2em] text-[#F87171] font-semibold block mb-1.5">03 · Pedido</span>
+                  <h2 class="text-sm font-semibold text-white mb-1">Tanda semanal lunes</h2>
+                  <p class="text-xs text-[#9A9AA2] leading-relaxed">Los lunes procesamos todos los encargos confirmados de la semana.</p>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.2em] text-[#F87171] font-semibold block mb-1.5">04 · Entrega</span>
+                  <h2 class="text-sm font-semibold text-white mb-1">3 a 5 días hábiles</h2>
+                  <p class="text-xs text-[#9A9AA2] leading-relaxed">Coordinamos la entrega en Cañuelas y abonás el saldo restante al recibir.</p>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <!-- FOOTER CON ACCESO ADMIN DISIMULADO -->
+          <footer class="bg-[#1C1C1F] border-t border-[#2C2C31] text-[#F3F3F5] mt-12">
+            <div class="max-w-[1340px] mx-auto px-4 sm:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+              <div>
+                <div class="font-display text-xl font-extrabold tracking-[0.14em] text-white mb-3 uppercase">CROWD</div>
+                <p class="text-[#9A9AA2] leading-relaxed mb-3">Indumentaria streetwear seleccionada por encargo. Calidad pesada y cortes amplios.</p>
+                <span class="text-[11px] text-[#F87171] font-medium">Cañuelas, Buenos Aires</span>
+              </div>
+
+              <div>
+                <h3 class="uppercase tracking-[0.16em] font-semibold text-[11px] text-white mb-3">Colecciones</h3>
+                <ul class="space-y-2 text-[#9A9AA2]">
+                  <li><button type="button" data-action="set-category" data-category="Todas" class="hover:text-white">Ver todo</button></li>
+                  <li><button type="button" data-action="set-category" data-category="Bermudas" class="hover:text-white">Bermudas</button></li>
+                  <li><button type="button" data-action="set-category" data-category="Remeras" class="hover:text-white">Remeras</button></li>
+                  <li><button type="button" data-action="set-category" data-category="Conjuntos" class="hover:text-white">Conjuntos</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="uppercase tracking-[0.16em] font-semibold text-[11px] text-white mb-3">Ayuda en tu compra</h3>
+                <ul class="space-y-2 text-[#9A9AA2]">
+                  <li><a href="#como-funciona" class="hover:text-white">Cómo encargar</a></li>
+                  <li><a href="#como-funciona" class="hover:text-white">Cierre de tanda semanal</a></li>
+                  <li><a href="#como-funciona" class="hover:text-white">Envíos y entregas</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="uppercase tracking-[0.16em] font-semibold text-[11px] text-white mb-3">Contactanos</h3>
+                <ul class="space-y-2 text-[#9A9AA2]">
+                  <li><a href="https://api.whatsapp.com/send?phone=${formatPhone(state.settings.whatsappJulieta)}" target="_blank" rel="noopener noreferrer" class="hover:text-white">WhatsApp Julieta · 11 2867-3075</a></li>
+                  <li><a href="https://api.whatsapp.com/send?phone=${formatPhone(state.settings.whatsappJoaquin)}" target="_blank" rel="noopener noreferrer" class="hover:text-white">WhatsApp Joaquín · 2226 62-0465</a></li>
+                  <li><a href="https://www.instagram.com/${escapeHTML(state.settings.instagramUser.replace(/^@/, ''))}/" target="_blank" rel="noopener noreferrer" class="hover:text-[#F87171] font-medium">@${escapeHTML(state.settings.instagramUser.replace(/^@/, ''))}</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="border-t border-[#2C2C31] py-4 px-4 sm:px-8">
+              <div class="max-w-[1340px] mx-auto flex items-center justify-between text-[11px] text-[#9A9AA2]">
+                <span data-action="secret-copyright" class="select-none cursor-default">© 2026 CROWD Streetwear · Todos los derechos reservados.</span>
+                <span data-action="open-admin" class="text-[#9A9AA2]/40 hover:text-[#9A9AA2]/70 transition-colors select-none cursor-default text-[10px] tracking-widest">v2.6</span>
+              </div>
+            </div>
+          </footer>
+
+          <!-- DRAWER MENÚ -->
+          ${state.isMenuOpen ? `
+            <div class="fixed inset-0 z-50 flex">
+              <div data-action="close-overlays" class="fixed inset-0 bg-black/70"></div>
+              <aside class="relative z-10 w-80 max-w-[85vw] bg-[#1C1C1F] border-r border-[#2C2C31] h-full flex flex-col justify-between p-6 sm:p-8 shadow-2xl">
+                <div>
+                  <div class="flex items-center justify-between pb-6 border-b border-[#2C2C31]">
+                    <span class="font-display text-xl font-extrabold tracking-[0.14em] text-white uppercase">CROWD</span>
+                    <button type="button" data-action="close-overlays" class="p-1 text-[#9A9AA2] hover:text-white">✕</button>
+                  </div>
+                  <nav class="mt-6 space-y-4 text-xs uppercase tracking-[0.16em]">
+                    ${[
+                      { key: 'Todas', label: 'Ver todo en Indumentaria' },
+                      { key: 'Bermudas', label: 'Bermudas' },
+                      { key: 'Remeras', label: 'Remeras' },
+                      { key: 'Conjuntos', label: 'Conjuntos' }
+                    ].map((it) => `
+                      <button type="button" data-action="set-category" data-category="${it.key}" class="block w-full text-left py-1.5 transition-colors ${state.activeCategory === it.key ? 'text-[#F87171] font-semibold' : 'text-[#F3F3F5] hover:text-[#F87171]'}">
+                        ${it.label}
+                      </button>
+                    `).join('')}
+                  </nav>
+                </div>
+                <div class="pt-6 border-t border-[#2C2C31] text-xs">
+                  <a href="https://www.instagram.com/${escapeHTML(state.settings.instagramUser.replace(/^@/, ''))}/" target="_blank" rel="noopener noreferrer" class="text-[#F3F3F5] hover:text-[#F87171]">
+                    @${escapeHTML(state.settings.instagramUser.replace(/^@/, ''))}
+                  </a>
+                </div>
+              </aside>
+            </div>
+          ` : ''}
+
+          <!-- DRAWER FILTROS -->
+          ${state.isFilterOpen ? `
+            <div class="fixed inset-0 z-50 flex">
+              <div data-action="close-overlays" class="fixed inset-0 bg-black/70"></div>
+              <aside class="relative z-10 w-80 max-w-[88vw] bg-[#1C1C1F] border-r border-[#2C2C31] h-full flex flex-col justify-between p-6 sm:p-8 overflow-y-auto shadow-2xl">
+                <div>
+                  <div class="flex items-center justify-between pb-5 border-b border-[#2C2C31]">
+                    <span class="text-xs uppercase tracking-[0.16em] font-semibold text-white">Filtros</span>
+                    <button type="button" data-action="close-overlays" class="p-1 text-[#9A9AA2] hover:text-white">✕</button>
+                  </div>
+
+                  <div class="py-5 border-b border-[#2C2C31]">
+                    <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-white mb-3">Color</h3>
+                    <div class="space-y-2 text-xs">
+                      ${Object.entries(colorMap).map(([color, count]) => `
+                        <button type="button" data-action="toggle-filter-color" data-color="${escapeHTML(color)}" class="flex items-center justify-between w-full text-left py-1 ${state.selectedColorFilter === color ? 'text-[#F87171] font-semibold' : 'text-[#9A9AA2] hover:text-white'}">
+                          <span class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full border border-[#45454E]" style="background-color:${COLOR_SWATCHES[color] || '#6B0F0F'}"></span>
+                            <span>${escapeHTML(color)}</span>
+                          </span>
+                          <span>(${count})</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="py-5 border-b border-[#2C2C31]">
+                    <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-white mb-3">Talle</h3>
+                    <div class="flex flex-wrap gap-2">
+                      ${Object.entries(sizeMap).map(([sz, count]) => `
+                        <button type="button" data-action="toggle-filter-size" data-size="${escapeHTML(sz)}" class="px-3 py-1.5 text-xs border transition-colors ${state.selectedSizeFilter === sz ? 'bg-[#F3F3F5] text-[#141416] border-[#F3F3F5] font-semibold' : 'bg-[#141416] text-[#F3F3F5] border-[#2C2C31] hover:border-white'}">
+                          ${escapeHTML(sz)} (${count})
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="py-5">
+                    <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-white mb-3">Precio</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                      <input type="number" id="min-price-input" value="${escapeHTML(state.minPriceFilter)}" placeholder="Desde $" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-xs" />
+                      <input type="number" id="max-price-input" value="${escapeHTML(state.maxPriceFilter)}" placeholder="Hasta $" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-xs" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-[#2C2C31] flex gap-2">
+                  <button type="button" data-action="clear-filters" class="flex-1 py-2.5 border border-[#2C2C31] text-xs uppercase tracking-[0.12em] text-[#F3F3F5]">Limpiar</button>
+                  <button type="button" data-action="close-overlays" class="flex-1 py-2.5 bg-[#6B0F0F] text-white text-xs uppercase tracking-[0.12em]">Aplicar</button>
+                </div>
+              </aside>
+            </div>
+          ` : ''}
+
+          <!-- DRAWER BOLSA DE PEDIDOS -->
+          ${state.isBagOpen ? `
+            <div class="fixed inset-0 z-50 flex justify-end">
+              <div data-action="close-overlays" class="fixed inset-0 bg-black/70"></div>
+              <aside class="relative z-10 w-96 max-w-[92vw] bg-[#1C1C1F] border-l border-[#2C2C31] h-full flex flex-col justify-between shadow-2xl">
+                <div class="p-6 border-b border-[#2C2C31] flex items-center justify-between">
+                  <span class="text-xs uppercase tracking-[0.16em] font-semibold text-white">Tu Pedido (${bagTotals.count})</span>
+                  <button type="button" data-action="close-overlays" class="p-1 text-[#9A9AA2] hover:text-white">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6">
+                  ${state.bagItems.length === 0 ? `
+                    <div class="h-full flex flex-col items-center justify-center text-center">
+                      <p class="text-xs text-[#9A9AA2] mb-4">Tu lista de encargo está vacía.</p>
+                      <button type="button" data-action="close-overlays" class="px-5 py-2.5 border border-[#2C2C31] text-white text-xs uppercase tracking-[0.14em]">Explorar prendas</button>
+                    </div>
+                  ` : `
+                    <div class="space-y-5">
+                      ${state.bagItems.map((item) => {
+                        const thumb = item.product.images?.[0] || '';
+                        return `
+                          <div class="flex gap-3.5 pb-5 border-b border-[#2C2C31]">
+                            <div class="w-16 h-20 bg-[#141416] border border-[#2C2C31] shrink-0 overflow-hidden">
+                              ${thumb ? `<img src="${escapeHTML(thumb)}" alt="" class="w-full h-full object-cover" />` : getStudioGarmentSVG(item.product.svgType, item.color)}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                              <h4 class="text-xs font-semibold text-white truncate">${escapeHTML(item.product.name)}</h4>
+                              <p class="text-[11px] text-[#9A9AA2] mt-0.5">Talle: ${escapeHTML(item.size)} ${item.color ? `· ${escapeHTML(item.color)}` : ''}</p>
+                              <p class="text-xs font-semibold text-white mt-1">${formatARS(item.product.priceFinal * item.qty)}</p>
+                              <div class="flex items-center gap-3 mt-2">
+                                <div class="inline-flex items-center border border-[#2C2C31] bg-[#141416]">
+                                  <button type="button" data-action="bag-dec" data-key="${escapeHTML(item.key)}" class="px-2 py-0.5 text-xs text-white">-</button>
+                                  <span class="px-2 text-xs text-white">${item.qty}</span>
+                                  <button type="button" data-action="bag-inc" data-key="${escapeHTML(item.key)}" class="px-2 py-0.5 text-xs text-white">+</button>
+                                </div>
+                                <button type="button" data-action="bag-rem" data-key="${escapeHTML(item.key)}" class="text-[11px] text-[#9A9AA2] underline hover:text-white">Quitar</button>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+
+                ${state.bagItems.length > 0 ? `
+                  <div class="p-6 border-t border-[#2C2C31] bg-[#141416] space-y-4">
+                    <div class="space-y-1.5 text-xs">
+                      <div class="flex justify-between text-[#9A9AA2]">
+                        <span>Seña para confirmar tanda</span>
+                        <span class="font-semibold text-[#F87171]">${formatARS(bagTotals.deposit)}</span>
+                      </div>
+                      <div class="flex justify-between text-[#9A9AA2]">
+                        <span>Saldo contra entrega</span>
+                        <span class="font-medium text-white">${formatARS(bagTotals.balance)}</span>
+                      </div>
+                      <div class="flex justify-between text-sm font-semibold text-white pt-2 border-t border-[#2C2C31]">
+                        <span>Total</span>
+                        <span>${formatARS(bagTotals.total)}</span>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-action="send-wa-julieta" class="py-3 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-[11px] uppercase tracking-[0.12em] font-medium transition-colors text-center">WA Julieta</button>
+                        <button type="button" data-action="send-wa-joaquin" class="py-3 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-[11px] uppercase tracking-[0.12em] font-medium transition-colors text-center">WA Joaquín</button>
+                      </div>
+                      <button type="button" data-action="send-ig" class="w-full py-2.5 border border-[#2C2C31] bg-[#1C1C1F] text-white hover:border-white text-[11px] uppercase tracking-[0.12em] font-medium transition-colors text-center">Enviar por Instagram DM</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </aside>
+            </div>
+          ` : ''}
+
+          <!-- VISTA RÁPIDA PRENDA -->
+          ${quickViewProd ? (() => {
+            const imgs = Array.isArray(quickViewProd.images) ? quickViewProd.images : [];
+            const sel = getSelection(quickViewProd);
+            const qIdx = state.quickViewImgIdx % (imgs.length || 1);
+            return `
+              <div data-action="close-overlays" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+                <div data-stop-prop="true" class="bg-[#1C1C1F] border border-[#2C2C31] max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden shadow-2xl">
+                  <div class="relative aspect-[3/4] bg-[#141416] flex items-center justify-center">
+                    ${imgs.length > 0 ? `
+                      <img src="${escapeHTML(imgs[qIdx])}" alt="" class="w-full h-full object-cover" />
+                      ${imgs.length > 1 ? `
+                        <button type="button" data-action="qv-prev" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#141416]/90 text-white border border-[#2C2C31]">‹</button>
+                        <button type="button" data-action="qv-next" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#141416]/90 text-white border border-[#2C2C31]">›</button>
+                      ` : ''}
+                    ` : getStudioGarmentSVG(quickViewProd.svgType, sel.color)}
+                  </div>
+                  <div class="p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-4">
+                        <span class="text-[10px] uppercase tracking-[0.18em] text-[#9A9AA2]">${escapeHTML(quickViewProd.category)}</span>
+                        <button type="button" data-action="close-overlays" class="text-[#9A9AA2] hover:text-white">✕</button>
+                      </div>
+                      <h2 class="font-display text-2xl font-bold text-white mb-2">${escapeHTML(quickViewProd.name)}</h2>
+                      <div class="text-lg font-semibold text-white mb-1">${formatARS(quickViewProd.priceFinal)}</div>
+                      <p class="text-xs text-[#F87171] font-medium mb-4">Seña ${formatARS(quickViewProd.deposit)} · Saldo al recibir ${formatARS(quickViewProd.balance)}</p>
+                      <p class="text-xs text-[#9A9AA2] leading-relaxed mb-6">${escapeHTML(quickViewProd.description)}</p>
+                    </div>
+                    <button type="button" data-action="add-to-bag" data-id="${escapeHTML(quickViewProd.id)}" class="w-full py-3.5 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-xs uppercase tracking-[0.16em] font-medium transition-colors">
+                      Agregar al pedido
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })() : ''}
+
+          <!-- MODAL ADMINISTRADOR ESCONDIDO -->
+          ${state.isAdminOpen ? `
+            <div class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+              <div class="bg-[#1C1C1F] text-[#F3F3F5] w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-[#2C2C31]">
+                <div class="px-6 py-4 bg-[#141416] border-b border-[#2C2C31] text-white flex items-center justify-between">
+                  <span class="text-xs uppercase tracking-[0.18em] font-semibold">CROWD · Administración Interna</span>
+                  <button type="button" data-action="close-admin" class="text-[#9A9AA2] hover:text-white">✕</button>
+                </div>
+
+                ${!state.isAdminAuth ? `
+                  <form id="admin-login-form" class="p-8 max-w-sm mx-auto w-full space-y-4">
+                    <h2 class="font-display text-2xl font-bold text-white">Acceso Restringido</h2>
+                    ${state.loginErr ? `<p class="text-xs text-[#F87171] font-medium">${escapeHTML(state.loginErr)}</p>` : ''}
+                    <div>
+                      <label class="block text-[11px] uppercase tracking-wider text-[#9A9AA2] mb-1">Usuario</label>
+                      <input type="text" id="admin-user-input" required class="w-full px-3 py-2.5 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] uppercase tracking-wider text-[#9A9AA2] mb-1">Contraseña</label>
+                      <input type="password" id="admin-pass-input" required class="w-full px-3 py-2.5 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-xs uppercase tracking-[0.16em] font-medium">Ingresar</button>
+                  </form>
+                ` : `
+                  <div class="flex flex-col flex-1 min-h-0">
+                    <div class="px-6 border-b border-[#2C2C31] bg-[#141416] flex items-center justify-between">
+                      <div class="flex gap-6 text-xs uppercase tracking-[0.14em]">
+                        <button type="button" data-action="admin-tab" data-tab="products" class="py-3.5 border-b-2 ${state.adminTab === 'products' ? 'border-[#A61C1C] text-white font-semibold' : 'border-transparent text-[#9A9AA2]'}">Prendas (${state.products.length})</button>
+                        <button type="button" data-action="admin-tab" data-tab="settings" class="py-3.5 border-b-2 ${state.adminTab === 'settings' ? 'border-[#A61C1C] text-white font-semibold' : 'border-transparent text-[#9A9AA2]'}">Contactos y Clave</button>
+                      </div>
+                      <button type="button" data-action="admin-logout" class="text-xs text-[#9A9AA2] hover:text-white">Salir</button>
+                    </div>
+
+                    <div class="p-6 overflow-y-auto flex-1">
+                      ${state.adminTab === 'products' ? (
+                        state.editingId && state.formDraft ? `
+                          <form id="admin-product-form" class="space-y-4">
+                            <div class="flex items-center justify-between pb-3 border-b border-[#2C2C31]">
+                              <h3 class="text-sm font-semibold uppercase tracking-wider text-white">${state.editingId === 'new' ? 'Nueva Prenda' : 'Editar Prenda'}</h3>
+                              <button type="button" data-action="admin-cancel-edit" class="text-xs underline text-[#9A9AA2] hover:text-white">Volver</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Nombre *</label>
+                                <input type="text" id="prod-name" required value="${escapeHTML(state.formDraft.name)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Categoría *</label>
+                                <select id="prod-category" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm">
+                                  <option value="Bermudas" ${state.formDraft.category === 'Bermudas' ? 'selected' : ''}>Bermudas</option>
+                                  <option value="Remeras" ${state.formDraft.category === 'Remeras' ? 'selected' : ''}>Remeras</option>
+                                  <option value="Conjuntos" ${state.formDraft.category === 'Conjuntos' ? 'selected' : ''}>Conjuntos</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Descripción</label>
+                              <input type="text" id="prod-desc" value="${escapeHTML(state.formDraft.description)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+
+                            <!-- VARIAS FOTOS -->
+                            <div class="p-4 border border-[#2C2C31] bg-[#141416] space-y-3">
+                              <span class="block text-[11px] uppercase font-semibold text-white">Fotos de la publicación (${state.formDraft.images.length})</span>
+                              ${state.formDraft.images.length > 0 ? `
+                                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                                  ${state.formDraft.images.map((src, idx) => `
+                                    <div class="relative aspect-[3/4] border border-[#2C2C31] bg-[#1C1C1F]">
+                                      <img src="${escapeHTML(src)}" alt="" class="w-full h-full object-cover" />
+                                      ${idx === 0 ? `<span class="absolute bottom-1 left-1 bg-[#6B0F0F] text-white text-[9px] uppercase px-1.5 py-0.5">Portada</span>` : ''}
+                                      <div class="absolute top-1 right-1 flex gap-1">
+                                        ${idx > 0 ? `<button type="button" data-action="photo-cover" data-idx="${idx}" class="bg-[#141416]/90 border border-[#2C2C31] text-white px-1.5 h-5 text-[9px]">★</button>` : ''}
+                                        <button type="button" data-action="photo-del" data-idx="${idx}" class="bg-[#6B0F0F] text-white w-5 h-5 text-[11px]">×</button>
+                                      </div>
+                                    </div>
+                                  `).join('')}
+                                </div>
+                              ` : ''}
+                              <div class="flex flex-col sm:flex-row gap-2">
+                                <label class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1C1C1F] border border-[#2C2C31] hover:border-white text-white text-xs cursor-pointer">
+                                  <span>Elegir varias fotos</span>
+                                  <input type="file" id="prod-files" accept="image/*" multiple class="hidden" />
+                                </label>
+                                <div class="flex-1 flex gap-2">
+                                  <input type="text" id="prod-url-input" placeholder="O pegá URL de imagen..." class="flex-1 px-3 py-2 bg-[#1C1C1F] border border-[#2C2C31] text-white text-xs" />
+                                  <button type="button" data-action="photo-add-url" class="px-3 py-2 bg-white text-[#141416] font-semibold text-xs">Sumar</button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Precio Final *</label>
+                                <input type="number" id="prod-final" required value="${escapeHTML(state.formDraft.priceFinal)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Seña (Costo) *</label>
+                                <input type="number" id="prod-deposit" required value="${escapeHTML(state.formDraft.deposit)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#F87171] mb-1">Saldo / Ganancia</label>
+                                <input type="number" id="prod-balance" value="${escapeHTML(state.formDraft.balance)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Colores (separados por coma)</label>
+                                <input type="text" id="prod-colors" value="${escapeHTML(state.formDraft.colorsText)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                              <div>
+                                <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Talles (separados por coma)</label>
+                                <input type="text" id="prod-sizes" value="${escapeHTML(state.formDraft.sizesText)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                              </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                              <label class="inline-flex items-center gap-2 text-xs text-white">
+                                <input type="checkbox" id="prod-avail" ${state.formDraft.available ? 'checked' : ''} />
+                                <span>Disponible</span>
+                              </label>
+                              <button type="submit" class="px-6 py-2.5 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-xs uppercase tracking-[0.14em]">Guardar Prenda</button>
+                            </div>
+                          </form>
+                        ` : `
+                          <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                              <span class="text-xs text-[#9A9AA2]">Administrá prendas, precios y fotos</span>
+                              <button type="button" data-action="admin-new-prod" class="px-4 py-2 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-xs uppercase tracking-[0.12em]">+ Nueva Prenda</button>
+                            </div>
+                            <div class="divide-y divide-[#2C2C31] border border-[#2C2C31]">
+                              ${state.products.map((prod) => `
+                                <div class="p-3.5 flex items-center justify-between gap-3 bg-[#141416]/50">
+                                  <div>
+                                    <div class="text-sm font-medium text-white">${escapeHTML(prod.name)}</div>
+                                    <div class="text-xs text-[#9A9AA2]">
+                                      ${escapeHTML(prod.category)} · Final ${formatARS(prod.priceFinal)} · Seña ${formatARS(prod.deposit)} · Ganancia <strong class="text-emerald-400">+${formatARS(prod.balance)}</strong>
+                                    </div>
+                                  </div>
+                                  <div class="flex items-center gap-2">
+                                    <button type="button" data-action="admin-edit-prod" data-id="${escapeHTML(prod.id)}" class="px-2.5 py-1.5 border border-[#2C2C31] hover:border-white text-white text-xs">Editar</button>
+                                    <button type="button" data-action="admin-del-prod" data-id="${escapeHTML(prod.id)}" class="px-2.5 py-1.5 border border-[#2C2C31] hover:border-[#A61C1C] text-[#F87171] text-xs">Borrar</button>
+                                  </div>
+                                </div>
+                              `).join('')}
+                            </div>
+                          </div>
+                        `
+                      ) : `
+                        <form id="admin-settings-form" class="space-y-4">
+                          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">WhatsApp Julieta</label>
+                              <input type="text" id="set-wa-julieta" value="${escapeHTML(state.settings.whatsappJulieta)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">WhatsApp Joaquín</label>
+                              <input type="text" id="set-wa-joaquin" value="${escapeHTML(state.settings.whatsappJoaquin)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Instagram (@)</label>
+                              <input type="text" id="set-ig" value="${escapeHTML(state.settings.instagramUser)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#2C2C31]">
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Usuario Admin</label>
+                              <input type="text" id="set-admin-user" value="${escapeHTML(state.settings.adminUser)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+                            <div>
+                              <label class="block text-[11px] uppercase text-[#9A9AA2] mb-1">Contraseña Admin</label>
+                              <input type="text" id="set-admin-pass" value="${escapeHTML(state.settings.adminPass)}" class="w-full px-3 py-2 bg-[#141416] border border-[#2C2C31] text-white text-sm" />
+                            </div>
+                          </div>
+                          <div class="flex justify-end">
+                            <button type="submit" class="px-6 py-2.5 bg-[#6B0F0F] hover:bg-[#8B1515] text-white text-xs uppercase tracking-[0.14em]">Guardar Cambios</button>
+                          </div>
+                        </form>
+                      `}
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      bindEvents();
+    }
+
+    // ============================================================================
+    // EVENTOS INTERACTIVOS
+    // ============================================================================
+    function bindEvents() {
+      const app = document.getElementById('app');
+
+      app.querySelectorAll('[data-action]').forEach((el) => {
+        el.onclick = (e) => {
+          const action = el.getAttribute('data-action');
+          if (action === 'card-prev-img' || action === 'card-next-img') e.stopPropagation();
+
+          switch (action) {
+            case 'open-menu':
+              state.isMenuOpen = true;
+              render();
+              break;
+            case 'open-filters':
+              state.isFilterOpen = true;
+              render();
+              break;
+            case 'open-bag':
+              state.isBagOpen = true;
+              render();
+              break;
+            case 'toggle-search':
+              state.isSearchOpen = !state.isSearchOpen;
+              render();
+              if (state.isSearchOpen) {
+                const inp = document.getElementById('search-input');
+                if (inp) inp.focus();
+              }
+              break;
+            case 'clear-search':
+              state.searchQuery = '';
+              render();
+              break;
+            case 'reset-home':
+              state.activeCategory = 'Todas';
+              state.selectedColorFilter = '';
+              state.selectedSizeFilter = '';
+              state.minPriceFilter = '';
+              state.maxPriceFilter = '';
+              state.searchQuery = '';
+              render();
+              break;
+            case 'set-category':
+              state.activeCategory = el.getAttribute('data-category') || 'Todas';
+              state.isMenuOpen = false;
+              render();
+              break;
+            case 'toggle-filter-color': {
+              const c = el.getAttribute('data-color');
+              state.selectedColorFilter = state.selectedColorFilter === c ? '' : c;
+              render();
+              break;
+            }
+            case 'toggle-filter-size': {
+              const s = el.getAttribute('data-size');
+              state.selectedSizeFilter = state.selectedSizeFilter === s ? '' : s;
+              render();
+              break;
+            }
+            case 'clear-filters':
+              state.selectedColorFilter = '';
+              state.selectedSizeFilter = '';
+              state.minPriceFilter = '';
+              state.maxPriceFilter = '';
+              render();
+              break;
+            case 'close-overlays':
+              state.isMenuOpen = false;
+              state.isFilterOpen = false;
+              state.isBagOpen = false;
+              state.quickViewProductId = null;
+              render();
+              break;
+            case 'select-color': {
+              const id = el.getAttribute('data-id');
+              const color = el.getAttribute('data-color');
+              state.cardSelections[id] = { ...(state.cardSelections[id] || {}), color };
+              render();
+              break;
+            }
+            case 'select-size': {
+              const id = el.getAttribute('data-id');
+              const size = el.getAttribute('data-size');
+              state.cardSelections[id] = { ...(state.cardSelections[id] || {}), size };
+              render();
+              break;
+            }
+            case 'card-prev-img': {
+              const id = el.getAttribute('data-id');
+              const prod = state.products.find((p) => p.id === id);
+              const len = prod?.images?.length || 1;
+              state.cardImgIndexes[id] = ((state.cardImgIndexes[id] || 0) - 1 + len) % len;
+              render();
+              break;
+            }
+            case 'card-next-img': {
+              const id = el.getAttribute('data-id');
+              const prod = state.products.find((p) => p.id === id);
+              const len = prod?.images?.length || 1;
+              state.cardImgIndexes[id] = ((state.cardImgIndexes[id] || 0) + 1) % len;
+              render();
+              break;
+            }
+            case 'quick-view':
+              state.quickViewProductId = el.getAttribute('data-id');
+              state.quickViewImgIdx = 0;
+              render();
+              break;
+            case 'qv-prev': {
+              const prod = state.products.find((p) => p.id === state.quickViewProductId);
+              const len = prod?.images?.length || 1;
+              state.quickViewImgIdx = (state.quickViewImgIdx - 1 + len) % len;
+              render();
+              break;
+            }
+            case 'qv-next': {
+              const prod = state.products.find((p) => p.id === state.quickViewProductId);
+              const len = prod?.images?.length || 1;
+              state.quickViewImgIdx = (state.quickViewImgIdx + 1) % len;
+              render();
+              break;
+            }
+            case 'add-to-bag': {
+              const id = el.getAttribute('data-id');
+              const prod = state.products.find((p) => p.id === id);
+              if (!prod || prod.available === false) return;
+              const sel = getSelection(prod);
+              const key = `${prod.id}__${sel.color}__${sel.size}`;
+              const existing = state.bagItems.find((i) => i.key === key);
+              if (existing) existing.qty += 1;
+              else state.bagItems.push({ key, product: prod, color: sel.color, size: sel.size, qty: 1 });
+              state.justAddedId = prod.id;
+              state.quickViewProductId = null;
+              notify('Prenda agregada a tu pedido.');
+              setTimeout(() => {
+                if (state.justAddedId === prod.id) {
+                  state.justAddedId = null;
+                  render();
+                }
+              }, 1100);
+              break;
+            }
+            case 'bag-inc': {
+              const key = el.getAttribute('data-key');
+              const item = state.bagItems.find((i) => i.key === key);
+              if (item) item.qty += 1;
+              render();
+              break;
+            }
+            case 'bag-dec': {
+              const key = el.getAttribute('data-key');
+              const idx = state.bagItems.findIndex((i) => i.key === key);
+              if (idx > -1) {
+                if (state.bagItems[idx].qty > 1) state.bagItems[idx].qty -= 1;
+                else state.bagItems.splice(idx, 1);
+              }
+              render();
+              break;
+            }
+            case 'bag-rem': {
+              const key = el.getAttribute('data-key');
+              state.bagItems = state.bagItems.filter((i) => i.key !== key);
+              render();
+              break;
+            }
+            case 'send-wa-julieta':
+              sendOrderWhatsApp('julieta');
+              break;
+            case 'send-wa-joaquin':
+              sendOrderWhatsApp('joaquin');
+              break;
+            case 'send-ig':
+              sendOrderInstagram();
+              break;
+            case 'open-admin':
+              state.isAdminOpen = true;
+              render();
+              break;
+            case 'close-admin':
+              state.isAdminOpen = false;
+              render();
+              break;
+            case 'admin-logout':
+              state.isAdminAuth = false;
+              render();
+              break;
+            case 'admin-tab':
+              state.adminTab = el.getAttribute('data-tab');
+              state.editingId = null;
+              render();
+              break;
+            case 'admin-new-prod':
+              state.editingId = 'new';
+              state.formDraft = {
+                name: '',
+                category: 'Bermudas',
+                description: '',
+                images: [],
+                colorsText: 'Negro, Gris Melange',
+                sizesText: 'S, M, L, XL',
+                priceFinal: '',
+                deposit: '',
+                balance: '',
+                available: true
+              };
+              render();
+              break;
+            case 'admin-edit-prod': {
+              const id = el.getAttribute('data-id');
+              const p = state.products.find((item) => item.id === id);
+              if (!p) return;
+              state.editingId = id;
+              state.formDraft = {
+                name: p.name,
+                category: p.category,
+                description: p.description || '',
+                images: Array.isArray(p.images) ? [...p.images] : [],
+                colorsText: (p.colors || []).join(', '),
+                sizesText: (p.sizes || []).join(', '),
+                priceFinal: String(p.priceFinal),
+                deposit: String(p.deposit),
+                balance: String(p.balance),
+                available: p.available !== false
+              };
+              render();
+              break;
+            }
+            case 'admin-cancel-edit':
+              state.editingId = null;
+              state.formDraft = null;
+              render();
+              break;
+            case 'admin-del-prod': {
+              const id = el.getAttribute('data-id');
+              state.products = state.products.filter((p) => p.id !== id);
+              saveProductsToStorage();
+              notify('Prenda eliminada.');
+              break;
+            }
+            case 'photo-cover': {
+              const idx = Number(el.getAttribute('data-idx'));
+              if (state.formDraft && idx > 0) {
+                const [moved] = state.formDraft.images.splice(idx, 1);
+                state.formDraft.images.unshift(moved);
+                render();
+              }
+              break;
+            }
+            case 'photo-del': {
+              const idx = Number(el.getAttribute('data-idx'));
+              if (state.formDraft) {
+                state.formDraft.images.splice(idx, 1);
+                render();
+              }
+              break;
+            }
+            case 'photo-add-url': {
+              const inp = document.getElementById('prod-url-input');
+              const valid = sanitizeImageUrl(inp?.value);
+              if (!valid) {
+                notify('Ingresá una URL de imagen válida (https://...).');
+                return;
+              }
+              if (state.formDraft) {
+                state.formDraft.images.push(valid);
+                render();
+              }
+              break;
+            }
+          }
+        };
+      });
+
+      // Doble clic en copyright para abrir admin
+      const copyEl = app.querySelector('[data-action="secret-copyright"]');
+      if (copyEl) {
+        copyEl.ondblclick = () => {
+          state.isAdminOpen = true;
+          render();
+        };
+      }
+
+      // Evitar cierre de modal al tocar adentro
+      app.querySelectorAll('[data-stop-prop]').forEach((el) => {
+        el.onclick = (e) => e.stopPropagation();
+      });
+
+      // Buscador en vivo
+      const searchInp = document.getElementById('search-input');
+      if (searchInp) {
+        searchInp.oninput = (e) => {
+          state.searchQuery = e.target.value;
+          render();
+          const fresh = document.getElementById('search-input');
+          if (fresh) {
+            fresh.focus();
+            fresh.setSelectionRange(fresh.value.length, fresh.value.length);
+          }
+        };
+      }
+
+      // Ordenamiento
+      const sortSel = document.getElementById('sort-select');
+      if (sortSel) {
+        sortSel.onchange = (e) => {
+          state.sortBy = e.target.value;
+          render();
+        };
+      }
+
+      // Filtros de precio
+      const minInp = document.getElementById('min-price-input');
+      if (minInp) minInp.oninput = (e) => { state.minPriceFilter = e.target.value; };
+      const maxInp = document.getElementById('max-price-input');
+      if (maxInp) maxInp.oninput = (e) => { state.maxPriceFilter = e.target.value; };
+
+      // Login Admin
+      const loginForm = document.getElementById('admin-login-form');
+      if (loginForm) {
+        loginForm.onsubmit = (e) => {
+          e.preventDefault();
+          const now = Date.now();
+          if (state.lockoutUntil > now) {
+            const secs = Math.ceil((state.lockoutUntil - now) / 1000);
+            state.loginErr = `Demasiados intentos. Esperá ${secs}s.`;
+            render();
+            return;
+          }
+          const u = sanitizeText(document.getElementById('admin-user-input')?.value, 40).toLowerCase();
+          const p = document.getElementById('admin-pass-input')?.value || '';
+          if (u === state.settings.adminUser.toLowerCase() && p === state.settings.adminPass) {
+            state.isAdminAuth = true;
+            state.loginErr = '';
+            state.loginAttempts = 0;
+            notify('Sesión de administrador iniciada.');
+          } else {
+            state.loginAttempts += 1;
+            if (state.loginAttempts >= 4) {
+              state.lockoutUntil = Date.now() + 30000;
+              state.loginAttempts = 0;
+              state.loginErr = 'Acceso bloqueado por 30 segundos por seguridad.';
+            } else {
+              state.loginErr = `Credenciales incorrectas (${state.loginAttempts}/4).`;
+            }
+            render();
+          }
+        };
+      }
+
+      // Subida múltiple de fotos en Admin
+      const filesInp = document.getElementById('prod-files');
+      if (filesInp) {
+        filesInp.onchange = (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length || !state.formDraft) return;
+          let loaded = 0;
+          files.forEach((file) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.formDraft.images.push(String(reader.result));
+              loaded += 1;
+              if (loaded === files.length) render();
+            };
+            reader.readAsDataURL(file);
+          });
+        };
+      }
+
+      // Guardar Prenda en Admin
+      const prodForm = document.getElementById('admin-product-form');
+      if (prodForm) {
+        prodForm.onsubmit = (e) => {
+          e.preventDefault();
+          const name = sanitizeText(document.getElementById('prod-name')?.value, 90);
+          const category = document.getElementById('prod-category')?.value || 'Bermudas';
+          const description = sanitizeText(document.getElementById('prod-desc')?.value, 240);
+          const priceFinal = Math.max(0, Number(document.getElementById('prod-final')?.value) || 0);
+          const deposit = Math.max(0, Number(document.getElementById('prod-deposit')?.value) || 0);
+          const balRaw = document.getElementById('prod-balance')?.value;
+          const balance = balRaw !== '' ? Math.max(0, Number(balRaw) || 0) : Math.max(0, priceFinal - deposit);
+          const colors = (document.getElementById('prod-colors')?.value || '')
+            .split(',').map((s) => sanitizeText(s, 30)).filter(Boolean);
+          const sizes = (document.getElementById('prod-sizes')?.value || '')
+            .split(',').map((s) => sanitizeText(s, 10).toUpperCase()).filter(Boolean);
+          const available = Boolean(document.getElementById('prod-avail')?.checked);
+
+          const isNew = state.editingId === 'new';
+          const id = isNew
+            ? name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4)
+            : state.editingId;
+          const existing = state.products.find((p) => p.id === id);
+
+          const payload = {
+            id,
+            name,
+            category,
+            description,
+            images: (state.formDraft?.images || []).map(sanitizeImageUrl).filter(Boolean),
+            svgType: existing?.svgType || (category === 'Remeras' ? 'remera-usdrip' : category === 'Conjuntos' ? 'conjunto-3d' : 'bermuda-corteiz'),
+            colors,
+            sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL'],
+            priceFinal,
+            deposit,
+            balance,
+            featuredOrder: existing?.featuredOrder || 0,
+            available
+          };
+
+          if (isNew) state.products.unshift(payload);
+          else state.products = state.products.map((p) => (p.id === id ? payload : p));
+
+          saveProductsToStorage();
+          state.editingId = null;
+          state.formDraft = null;
+          notify(isNew ? 'Prenda agregada al catálogo.' : 'Prenda actualizada.');
+        };
+      }
+
+      // Guardar Configuración en Admin
+      const setForm = document.getElementById('admin-settings-form');
+      if (setForm) {
+        setForm.onsubmit = (e) => {
+          e.preventDefault();
+          const newPass = String(document.getElementById('set-admin-pass')?.value || '').trim();
+          if (newPass.length < 6) {
+            notify('La contraseña debe tener al menos 6 caracteres.');
+            return;
+          }
+          state.settings = {
+            whatsappJulieta: formatPhone(document.getElementById('set-wa-julieta')?.value),
+            whatsappJoaquin: formatPhone(document.getElementById('set-wa-joaquin')?.value),
+            instagramUser: sanitizeText(document.getElementById('set-ig')?.value, 40).replace(/^@/, ''),
+            adminUser: sanitizeText(document.getElementById('set-admin-user')?.value, 30) || 'CrowdJuly&Joaco',
+            adminPass: newPass
+          };
+          saveSettingsToStorage();
+          notify('Configuración guardada.');
+        };
+      }
+    }
+
+    // Iniciar aplicación de inmediato
+    render();
+  </script>
+</body>
+</html>
